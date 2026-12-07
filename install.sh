@@ -4,7 +4,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 STAMP=$(date +%Y%m%d-%H%M%S)
 
 echo "==> Dependências (Arch)"
-echo "    sudo pacman -S hyprland kitty fastfetch networkmanager python rsync jq imagemagick"
+echo "    sudo pacman -S hyprland kitty fastfetch networkmanager python python-pillow libnotify rsync jq imagemagick"
 echo "    AUR: quickshell (ou quickshell-git), ttf-iosevka-nerd; opcional: inter-font, yazi, btop, cava"
 read -rp "Continuar a instalação dos arquivos? [s/N] " r
 [[ "$r" =~ ^[sS]$ ]] || exit 0

@@ -8,3 +8,5 @@ source <(fzf --zsh)
 eval "$(starship init zsh)"
 export PATH="$HOME/.local/bin:$PATH"
 fastfetch
+
+alias cmatrix='cmx'   # cmatrix na cor do acento do wallpaper

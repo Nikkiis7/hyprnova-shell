@@ -95,7 +95,7 @@ Scope {
         id: win
         visible: root.open
         color: "transparent"
-        exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         implicitWidth: 380
         implicitHeight: 470
         WlrLayershell.layer: WlrLayer.Top
