@@ -48,3 +48,7 @@ echo
 echo "Pronto. O hyprland.lua NÃO foi sobrescrito."
 echo "Use hypr/hyprland.lua.example como base (ele lê ~/.cache/hypr-appearance.lua e ~/.cache/hypr-res.lua)."
 echo "Inicie com: quickshell   (adicione 'exec-once' no Hyprland para iniciar com a sessão)"
+
+# --- hyprnova-extras ---
+HN_DIR="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$HOME/.config/wall-accents.conf" ] || cp "$HN_DIR/config/wall-accents.conf" "$HOME/.config/wall-accents.conf"

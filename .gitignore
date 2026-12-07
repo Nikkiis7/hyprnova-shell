@@ -1,4 +1,6 @@
-settings.json
-bak-pos/
+*.bak
 *.bak*
+*.bak[0-9]*
+bak-pos/
 *.nao-usar
+settings.json

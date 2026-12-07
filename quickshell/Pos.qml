@@ -3,6 +3,8 @@ import QtQuick
 
 QtObject {
     readonly property string p: Settings.barPosition
+    property real musicC: -1
+    property real volC: -1
     readonly property bool vert: p === "left" || p === "right"
     readonly property int gap: Settings.barStyle === "docked" ? (Settings.mini ? 48 : 56) : (Settings.mini ? 58 : 66)
 

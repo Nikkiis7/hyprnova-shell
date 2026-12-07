@@ -64,17 +64,20 @@ PanelWindow {
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
   exclusionMode: ExclusionMode.Ignore
 
+  // canto superior direito da tela (troque "below" para true para ficar logo abaixo da barra)
+  property bool below: true
+
   anchors {
-    top: Pos.a("top", Pos.grp(Settings.clockPlace, "end"))
-    bottom: Pos.a("bottom", Pos.grp(Settings.clockPlace, "end"))
-    left: Pos.a("left", Pos.grp(Settings.clockPlace, "end"))
-    right: Pos.a("right", Pos.grp(Settings.clockPlace, "end"))
+    top: true
+    bottom: false
+    left: false
+    right: true
   }
   margins {
-    top: Pos.m("top", Pos.grp(Settings.clockPlace, "end"), 63, "end")
-    bottom: Pos.m("bottom", Pos.grp(Settings.clockPlace, "end"), 63, "end")
-    left: Pos.m("left", Pos.grp(Settings.clockPlace, "end"), 63, "end")
-    right: Pos.m("right", Pos.grp(Settings.clockPlace, "end"), 63, "end")
+    top: (win.below && Pos.p === "top") ? Pos.gap : 10
+    bottom: 0
+    left: 0
+    right: (win.below && Pos.p === "right") ? Pos.gap : 10
   }
 
   implicitWidth: 294

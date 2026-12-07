@@ -86,6 +86,19 @@ Variants {
             Timer { interval: 5000; running: Settings.netOn; repeat: true; triggeredOnStart: true; onTriggered: netProc.running = true }
             readonly property string netIcon: netType === "ethernet" ? "\uDB80\uDE00" : "\uf1eb"
             Process { id: wsProc }
+            property var musicItem: null
+            property var volItem: null
+            // publica o centro dos modulos de musica e volume (os paineis se alinham por isso)
+            Timer {
+                interval: 250; running: true; repeat: true; triggeredOnStart: true
+                onTriggered: {
+                    const m = win.musicItem, v = win.volItem
+                    if (m) { const p = m.mapToItem(null, m.width / 2, m.height / 2); Pos.musicC = (win.vert ? p.y : p.x) + win.mg }
+                    else Pos.musicC = -1
+                    if (v) { const q = v.mapToItem(null, v.width / 2, v.height / 2); Pos.volC = (win.vert ? q.y : q.x) + win.mg }
+                    else Pos.volC = -1
+                }
+            }
             function cut(t, n) { return t.length > n ? t.slice(0, n) + "…" : t }
 
             SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -310,6 +323,9 @@ Variants {
             Component {
                 id: volH
                 Chip {
+                    id: volHItem
+                    Component.onCompleted: win.volItem = volHItem
+                    Component.onDestruction: if (win.volItem === volHItem) win.volItem = null
                     dim: win.muted
                     segments: [{ t: win.muted ? "\uf6a9" : "\uf028" }, { t: win.vol + "%" }]
                     onClicked: win.ipc("volume")
@@ -319,6 +335,9 @@ Variants {
             Component {
                 id: volV
                 VChip {
+                    id: volVItem
+                    Component.onCompleted: win.volItem = volVItem
+                    Component.onDestruction: if (win.volItem === volVItem) win.volItem = null
                     dim: win.muted
                     segments: [{ t: win.muted ? "\uf6a9" : "\uf028", s: 18 }, { t: win.vol + "%" }]
                     onClicked: win.ipc("volume")
@@ -433,6 +452,9 @@ Variants {
             Component {
                 id: musicH
                 Chip {
+                    id: musicHItem
+                    Component.onCompleted: win.musicItem = musicHItem
+                    Component.onDestruction: if (win.musicItem === musicHItem) win.musicItem = null
                     hpad: 14
                     dim: !win.playing
                     segments: win.player ? [{ t: win.musicIcon, c: win.musicIconColor, s: 16 }, { t: win.playing ? "\uf04b" : "\uf04c", s: 14 }, { t: win.musicTitle, s: 14 }] : [{ t: "\uf001", s: 14 }, { t: "Nada tocando", s: 14 }]
@@ -443,6 +465,9 @@ Variants {
             Component {
                 id: musicV
                 VText {
+                    id: musicVItem
+                    Component.onCompleted: win.musicItem = musicVItem
+                    Component.onDestruction: if (win.musicItem === musicVItem) win.musicItem = null
                     dim: !win.playing
                     segments: win.player ? [{ t: win.musicIcon, c: win.musicIconColor, s: 15 }, { t: win.playing ? "\uf04b" : "\uf04c", s: 12 }, { t: win.cut(win.musicTitle, 14) }] : [{ t: "\uf001", s: 14 }, { t: "Nada tocando" }]
                     onClicked: win.ipc("music")

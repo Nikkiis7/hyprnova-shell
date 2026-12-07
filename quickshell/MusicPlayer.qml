@@ -45,27 +45,35 @@ PanelWindow {
   property color accent: Colors.accent
   property string fonte: Settings.wFontFamily
 
+  // distância da borda onde o cartão encaixa (mexa aqui para deslocar o cartão)
+  property int offX: 184
+
   visible: shown || card.opacity > 0.01
 
   WlrLayershell.layer: WlrLayer.Top
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
   exclusionMode: ExclusionMode.Ignore
 
+  // centraliza o cartão no módulo do mpris (Pos.musicC); sem módulo, usa offX
+  readonly property bool aligned: Pos.musicC >= 0
+  readonly property real scr: win.screen ? (Pos.vert ? win.screen.height : win.screen.width) : 1920
+  readonly property real along: Math.max(8, Math.min(scr - (Pos.vert ? win.implicitHeight : win.implicitWidth) - 8, Pos.musicC - (Pos.vert ? win.implicitHeight : win.implicitWidth) / 2))
+
   anchors {
-    top: Pos.a("top", "end")
-    bottom: Pos.a("bottom", "end")
-    left: Pos.a("left", "end")
-    right: Pos.a("right", "end")
+    top: aligned ? (Pos.vert ? true : Pos.p === "top") : Pos.a("top", "end")
+    bottom: aligned ? (Pos.vert ? false : Pos.p === "bottom") : Pos.a("bottom", "end")
+    left: aligned ? (Pos.vert ? Pos.p === "left" : true) : Pos.a("left", "end")
+    right: aligned ? (Pos.vert ? Pos.p === "right" : false) : Pos.a("right", "end")
   }
   margins {
-    top: Pos.m("top", "end", 184, "end")
-    bottom: Pos.m("bottom", "end", 184, "end")
-    left: Pos.m("left", "end", 184, "end")
-    right: Pos.m("right", "end", 184, "end")
+    top: aligned ? (Pos.vert ? win.along : (Pos.p === "top" ? Pos.gap : 0)) : Pos.m("top", "end", win.offX, "end")
+    bottom: aligned ? (Pos.vert ? 0 : (Pos.p === "bottom" ? Pos.gap : 0)) : Pos.m("bottom", "end", win.offX, "end")
+    left: aligned ? (Pos.vert ? (Pos.p === "left" ? Pos.gap : 0) : win.along) : Pos.m("left", "end", win.offX, "end")
+    right: aligned ? (Pos.vert ? (Pos.p === "right" ? Pos.gap : 0) : 0) : Pos.m("right", "end", win.offX, "end")
   }
 
-  implicitWidth: 325
-  implicitHeight: 132
+  implicitWidth: 230
+  implicitHeight: card.height + 8
   color: "transparent"
 
   // atualiza a barra de progresso enquanto toca
@@ -85,7 +93,7 @@ PanelWindow {
   Rectangle {
     id: card
     width: parent.width
-    height: 104
+    height: col.implicitHeight + 24
     radius: Settings.wRadius
     color: Qt.rgba(Colors.card.r, Colors.card.g, Colors.card.b, Settings.uiOpacity)
     border.color: Colors.border
@@ -99,14 +107,17 @@ PanelWindow {
       Behavior on y { NumberAnimation { duration: Math.round(450 * Settings.animMul); easing.type: Easing.OutCubic } }
     }
 
-    Row {
-      anchors.fill: parent
-      anchors.margins: 12
-      spacing: 12
+    Column {
+      id: col
+      x: 12
+      y: 12
+      width: parent.width - 24
+      spacing: 8
 
+      // capa quadrada
       Rectangle {
-        width: 80
-        height: 80
+        width: parent.width
+        height: width
         radius: 8
         color: Colors.surface
 
@@ -115,7 +126,7 @@ PanelWindow {
           text: Tr.t("󰎆")
           color: win.accent
           font.family: win.fonte
-          font.pixelSize: Math.round(28 * Settings.wScale)
+          font.pixelSize: Math.round(48 * Settings.wScale)
         }
 
         Image {
@@ -125,36 +136,39 @@ PanelWindow {
         }
       }
 
-      Column {
-        width: parent.width - 80 - 12
-        spacing: 6
+      Text {
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        text: win.player ? win.player.trackTitle : ""
+        color: Colors.text
+        font.family: win.fonte
+        font.pixelSize: Math.round(14 * Settings.wScale)
+        font.bold: true
+        elide: Text.ElideRight
+      }
 
-        Text {
-          width: parent.width
-          text: win.player ? win.player.trackTitle : ""
-          color: Colors.text
-          font.family: win.fonte
-          font.pixelSize: Math.round(14 * Settings.wScale)
-          font.bold: true
-          elide: Text.ElideRight
-        }
+      Text {
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        text: win.player ? win.player.trackArtist : ""
+        color: Colors.textDim
+        font.family: win.fonte
+        font.pixelSize: Math.round(12 * Settings.wScale)
+        elide: Text.ElideRight
+      }
 
-        Text {
-          width: parent.width
-          text: win.player ? win.player.trackArtist : ""
-          color: Colors.textDim
-          font.family: win.fonte
-          font.pixelSize: Math.round(12 * Settings.wScale)
-          elide: Text.ElideRight
-        }
+      Seekbar {
+        width: parent.width
+        player: win.player
+        accent: win.accent
+      }
 
-        Seekbar {
-          width: parent.width
-          player: win.player
-          accent: win.accent
-        }
+      Item {
+        width: parent.width
+        height: 28
 
         Row {
+          anchors.centerIn: parent
           spacing: 8
 
           Btn {
