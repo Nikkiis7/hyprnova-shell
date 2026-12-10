@@ -6,7 +6,8 @@ QtObject {
     property real musicC: -1
     property real volC: -1
     readonly property bool vert: p === "left" || p === "right"
-    readonly property int gap: Settings.barStyle === "docked" ? (Settings.mini ? 48 : 56) : (Settings.mini ? 58 : 66)
+    readonly property int edgeOff: Settings.barStyle === "docked" ? 0 : Settings.barOffset
+    readonly property int gap: edgeOff + (Settings.mini ? 48 : 56)
 
     // grupo valido ("start"/"center"/"end") ou o padrao quando o modulo esta oculto
     function grp(v, def) { return (v === "start" || v === "center" || v === "end") ? v : def }
@@ -25,5 +26,5 @@ QtObject {
         if (vert) return 14
         return g === def ? off : 14
     }
-    function nm(edge) { return edge === p ? (Settings.barStyle === "docked" ? 62 : 72) : 14 }
+    function nm(edge) { return edge === p ? edgeOff + 62 : 14 }
 }

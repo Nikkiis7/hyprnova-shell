@@ -6,6 +6,8 @@ Rectangle {
     property bool dim: false
     property int fontSize: 14
     property int vpad: 10
+    property string art: ""
+    readonly property bool artReady: artImg.status === Image.Ready
     signal clicked()
     signal rightClicked()
 
@@ -28,6 +30,20 @@ Rectangle {
         Row {
             id: rowC
             spacing: 6
+            Image {
+                id: artImg
+                visible: c.artReady
+                width: Settings.chipH - 12
+                height: width
+                rotation: Pos.p === "left" ? 90 : -90
+                anchors.verticalCenter: parent.verticalCenter
+                source: c.art
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                smooth: true
+                sourceSize.width: 96
+                sourceSize.height: 96
+            }
             Repeater {
                 model: c.segments
                 Text {

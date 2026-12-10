@@ -58,7 +58,12 @@ Variants {
                 right: win.pos !== "left"
             }
             readonly property int mg: Settings.barStyle === "docked" ? 0 : 10
-            margins { top: win.mg; bottom: win.mg; left: win.mg; right: win.mg }
+            margins {
+                top: win.pos === "top" ? Pos.edgeOff : win.mg
+                bottom: win.pos === "bottom" ? Pos.edgeOff : win.mg
+                left: win.pos === "left" ? Pos.edgeOff : win.mg
+                right: win.pos === "right" ? Pos.edgeOff : win.mg
+            }
             implicitHeight: win.vert ? 0 : win.thick
             implicitWidth: win.vert ? win.vertW : 0
             exclusiveZone: sc.autoHide ? 0 : (win.vert ? win.vertW : win.thick)
@@ -174,6 +179,21 @@ Variants {
                 musicId.indexOf("spotify") >= 0 ? "#1db954"
                 : musicId.indexOf("firefox") >= 0 ? "#ff7139"
                 : "" + Colors.text
+            property var cavaBars: []
+            Process {
+                id: cavaProc
+                running: win.playing && Settings.musicCavaOn
+                command: ["sh", "-c", "printf '[general]\\nbars=24\\nframerate=30\\n[input]\\nmethod=pipewire\\nsource=auto\\n[output]\\nmethod=raw\\nraw_target=/dev/stdout\\ndata_format=ascii\\nascii_max_range=100\\nbar_delimiter=59\\nframe_delimiter=10\\n[smoothing]\\nnoise_reduction=60\\n' > \"$XDG_RUNTIME_DIR/qs-cava.conf\"; exec cava -p \"$XDG_RUNTIME_DIR/qs-cava.conf\""]
+                stdout: SplitParser {
+                    onRead: data => {
+                        const p = data.split(";")
+                        const a = []
+                        for (let i = 0; i < p.length; i++) { const v = parseInt(p[i]); if (!isNaN(v)) a.push(v) }
+                        if (a.length) win.cavaBars = a
+                    }
+                }
+            }
+            readonly property string musicArt: (Settings.musicArtOn && player && player.trackArtUrl) ? ("" + player.trackArtUrl) : ""
             readonly property var activeTl: Hyprland.activeToplevel
             readonly property bool wsEmpty: !Hyprland.focusedWorkspace
                 || !Hyprland.focusedWorkspace.toplevels
@@ -457,7 +477,9 @@ Variants {
                     Component.onDestruction: if (win.musicItem === musicHItem) win.musicItem = null
                     hpad: 14
                     dim: !win.playing
-                    segments: win.player ? [{ t: win.musicIcon, c: win.musicIconColor, s: 16 }, { t: win.playing ? "\uf04b" : "\uf04c", s: 14 }, { t: win.musicTitle, s: 14 }] : [{ t: "\uf001", s: 14 }, { t: "Nada tocando", s: 14 }]
+                    art: win.player ? win.musicArt : ""
+                    bars: (win.playing && Settings.musicCavaOn) ? win.cavaBars : []
+                    segments: win.player ? (musicHItem.artReady ? [] : [{ t: win.musicIcon, c: win.musicIconColor, s: 16 }]).concat([{ t: win.playing ? "\uf04b" : "\uf04c", s: 14 }, { t: win.musicTitle, s: 14 }]) : [{ t: "\uf001", s: 14 }, { t: "Nada tocando", s: 14 }]
                     onClicked: win.ipc("music")
                     onRightClicked: if (win.player) win.player.togglePlaying()
                 }
@@ -469,7 +491,8 @@ Variants {
                     Component.onCompleted: win.musicItem = musicVItem
                     Component.onDestruction: if (win.musicItem === musicVItem) win.musicItem = null
                     dim: !win.playing
-                    segments: win.player ? [{ t: win.musicIcon, c: win.musicIconColor, s: 15 }, { t: win.playing ? "\uf04b" : "\uf04c", s: 12 }, { t: win.cut(win.musicTitle, 14) }] : [{ t: "\uf001", s: 14 }, { t: "Nada tocando" }]
+                    art: win.player ? win.musicArt : ""
+                    segments: win.player ? (musicVItem.artReady ? [] : [{ t: win.musicIcon, c: win.musicIconColor, s: 15 }]).concat([{ t: win.playing ? "\uf04b" : "\uf04c", s: 12 }, { t: win.cut(win.musicTitle, 14) }]) : [{ t: "\uf001", s: 14 }, { t: "Nada tocando" }]
                     onClicked: win.ipc("music")
                     onRightClicked: if (win.player) win.player.togglePlaying()
                 }

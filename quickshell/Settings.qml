@@ -50,6 +50,8 @@ Singleton {
     property alias dashPhotoFile: a.dashPhotoFile
     property alias dashLogo: a.dashLogo
     property alias netOn: a.netOn
+    property alias musicArtOn: a.musicArtOn
+    property alias musicCavaOn: a.musicCavaOn
     readonly property string wFontFamily: (wFontMode === "other" && wFontChoice !== "") ? wFontChoice : fontFamily
     readonly property real wScale: wFontSizeMode === "small" ? 0.85 : (wFontSizeMode === "large" ? 1.15 : 1.0)
     property alias hLayout: a.hLayout
@@ -63,6 +65,7 @@ Singleton {
     property alias hSingle: a.hSingle
     property alias hHideInactive: a.hHideInactive
     property alias barSize: a.barSize
+    property alias barOffset: a.barOffset
     readonly property bool mini: barSize === "minimal"
     readonly property int chipH: mini ? 33 : 37
     readonly property int trayIcon: mini ? 14 : 18
@@ -144,6 +147,8 @@ Singleton {
             property string dashPhotoFile: ""
             property string dashLogo: "arch"
             property bool netOn: true
+            property bool musicArtOn: true
+            property bool musicCavaOn: true
             property string hLayout: "dwindle"
             property int hBorder: 3
             property int hRound: 1
@@ -155,6 +160,7 @@ Singleton {
             property bool hSingle: false
             property bool hHideInactive: false
             property string barSize: "default"
+            property int barOffset: 10
             property string fontMode: "default"
             property string fontChoice: ""
             property string fontSizeMode: "medium"

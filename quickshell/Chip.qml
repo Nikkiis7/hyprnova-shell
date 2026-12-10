@@ -7,6 +7,9 @@ Rectangle {
     property int fontSize: 20
     property bool dim: false
     property string extra: ""
+    property string art: ""
+    property var bars: []
+    readonly property bool artReady: artImg.status === Image.Ready
     signal clicked()
     signal rightClicked()
     signal scrolled(real dy)
@@ -22,11 +25,49 @@ Rectangle {
     opacity: dim ? 0.55 : 1
     Behavior on color { ColorAnimation { duration: Math.round(150 * Settings.animMul) } }
 
+    Item {
+        id: cavaLayer
+        visible: c.bars.length > 0
+        anchors.fill: parent
+        anchors.leftMargin: c.radius * 0.5
+        anchors.rightMargin: c.radius * 0.5
+        readonly property real gap: 2
+        readonly property real bw: c.bars.length > 0 ? (width - gap * (c.bars.length - 1)) / c.bars.length : 0
+        Repeater {
+            model: c.bars
+            Rectangle {
+                required property var modelData
+                required property int index
+                x: index * (cavaLayer.bw + cavaLayer.gap)
+                width: cavaLayer.bw
+                height: Math.max(2, (c.height - 4) * 0.85 * modelData / 100)
+                anchors.bottom: parent.bottom
+                radius: 1.5
+                color: (c.hov || c.solid) ? Qt.rgba(Colors.onAccent.r, Colors.onAccent.g, Colors.onAccent.b, 0.30)
+                                          : Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.60)
+                Behavior on height { NumberAnimation { duration: 60 } }
+            }
+        }
+    }
+
     Row {
         id: row
         x: c.hpad
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
+        Image {
+            id: artImg
+            visible: c.artReady
+            width: c.height - 10
+            height: width
+            anchors.verticalCenter: parent.verticalCenter
+            source: c.art
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+            sourceSize.width: 96
+            sourceSize.height: 96
+        }
         Repeater {
             model: c.segments
             Text {

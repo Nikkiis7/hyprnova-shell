@@ -506,6 +506,12 @@ FloatingWindow {
                         }
                     }
                     SRow {
+                        label: Tr.t("Distância da borda")
+                        hint: Tr.t("Quanto a barra fica afastada da borda da tela (só na barra flutuante)")
+                        def: Tr.t("10 px")
+                        Sld { from: 0; to: 100; step: 1; value: Settings.barOffset; valueText: Math.round(value) + " px"; onMoved: v => Settings.barOffset = Math.round(v) }
+                    }
+                    SRow {
                         label: Tr.t("Ocultar barra sozinha")
                         hint: Tr.t("Ela volta quando o mouse encosta na borda da tela")
                         def: Tr.t("Desligado")
@@ -1094,6 +1100,28 @@ FloatingWindow {
                             options: [{ v: true, t: Tr.t("Ativado") }, { v: false, t: Tr.t("Desativado") }]
                             current: Settings.netOn
                             onPicked: v => Settings.netOn = v
+                        }
+                    }
+
+                    SHead { label: Tr.t("PLAYER (MPRIS)") }
+                    SRow {
+                        label: Tr.t("Capa da música na barra")
+                        hint: Tr.t("Mostra a capa no lugar do ícone do player")
+                        def: Tr.t("Ativado")
+                        Seg {
+                            options: [{ v: true, t: Tr.t("Ativado") }, { v: false, t: Tr.t("Desativado") }]
+                            current: Settings.musicArtOn
+                            onPicked: v => Settings.musicArtOn = v
+                        }
+                    }
+                    SRow {
+                        label: Tr.t("Efeito cava no player")
+                        hint: Tr.t("Barras de áudio atrás do nome e da capa")
+                        def: Tr.t("Ativado")
+                        Seg {
+                            options: [{ v: true, t: Tr.t("Ativado") }, { v: false, t: Tr.t("Desativado") }]
+                            current: Settings.musicCavaOn
+                            onPicked: v => Settings.musicCavaOn = v
                         }
                     }
                 }
